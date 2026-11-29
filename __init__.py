@@ -38,7 +38,7 @@ class Command:
             return
 
         if ed.get_prop(PROP_RO):
-            msg_status(__('Ace Jump: file is open read-only'))
+            self.set_corner_text(__('Ace Jump: file is open read-only'))
             return
 
         self.active = True
@@ -48,9 +48,7 @@ class Command:
 
         app_proc(PROC_EVENTS_SUB, 'cuda_ace_jump;on_key,on_focus;;')
 
-        msg = __('Ace Jump: enter letter or number where you want to move. (Esc - cancel)')
-        self.set_corner_text(msg)
-        msg_status(msg)
+        self.set_corner_text(__('Ace Jump: enter letter or number where you want to move. (Esc - cancel)'))
 
     def stop(self):
         if not self.active:
@@ -112,9 +110,7 @@ class Command:
                     matches.append((x, y))
 
         if not matches:
-            msg = __('Ace Jump: character not found on screen - ') + target_char
-            self.set_corner_text(msg)
-            msg_status(msg)
+            msg_status(__('Ace Jump: character not found on screen - ') + target_char)
             self.stop()
             return
 
@@ -157,9 +153,7 @@ class Command:
 
         self.step = 2
 
-        msg = __('Ace Jump: press the label letter to jump (Esc - cancel)')
-        self.set_corner_text(msg)
-        msg_status(msg)
+        self.set_corner_text(__('Ace Jump: press the label letter to jump (Esc - cancel)'))
 
     def _perform_jump(self, label_char):
         pos = self.targets.get(label_char)
