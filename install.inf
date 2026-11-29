@@ -1,5 +1,5 @@
 [info]
-title=Ace jump
+title=Ace Jump
 desc=Allows you to instantly move the cursor to any visible point in the code using the keyboard without using the mouse
 type=cudatext-plugin
 subdir=cuda_ace_jump
@@ -7,11 +7,11 @@ homepage=https://github.com/ildarkhasanshin/cuda_ace_jump
 
 [item1]
 section=commands
-caption=Ace jump\Jump char
+caption=Ace Jump\Jump char
 method=jump_char
 
 [item10]
 section=commands
-caption=Ace jump\Config
+caption=Ace Jump\Config
 method=config
 menu=o

@@ -29,7 +29,7 @@ class Command:
             return
 
         if ed.get_prop(PROP_RO):
-            msg_status(__('AceJump: file is open read-only'))
+            msg_status(__('Ace Jump: file is open read-only'))
             return
 
         self.active = True
@@ -38,7 +38,14 @@ class Command:
         self.undo_steps = 0
 
         app_proc(PROC_EVENTS_SUB, 'cuda_ace_jump;on_key,on_focus;;')
-        msg_status(__('AceJump: enter the character you are looking for (Esc - cancel)'))
+
+        msg = __('Ace Jump: enter letter or number where you want to move. (Esc - cancel)')
+        ed.set_prop(PROP_CORNER_TEXT, msg)
+        colors = app_proc(PROC_THEME_UI_DICT_GET, '')
+        ed.set_prop(PROP_CORNER_COLOR_FONT, colors['EdTextFont']['color'])
+        ed.set_prop(PROP_CORNER_COLOR_BACK, colors['EdTextBg']['color'])
+
+        msg_status(msg)
 
     def stop(self):
         if not self.active:
@@ -57,6 +64,8 @@ class Command:
         self.step = 0
 
         app_proc(PROC_EVENTS_UNSUB, 'cuda_ace_jump;on_key,on_focus;;')
+
+        ed.set_prop(PROP_CORNER_TEXT, '')
 
     def on_focus(self, ed_self):
         if self.active:
@@ -98,7 +107,7 @@ class Command:
                     matches.append((x, y))
 
         if not matches:
-            msg_status(__('AceJump: character not found on screen - ') + target_char)
+            msg_status(__('Ace Jump: character not found on screen - ') + target_char)
             self.stop()
             return
 
@@ -140,7 +149,7 @@ class Command:
                 )
 
         self.step = 2
-        msg_status(__('AceJump: press the label letter to jump (Esc - cancel)'))
+        msg_status(__('Ace Jump: press the label letter to jump (Esc - cancel)'))
 
     def _perform_jump(self, label_char):
         pos = self.targets.get(label_char)

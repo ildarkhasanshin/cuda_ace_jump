@@ -1,3 +1,4 @@
 2026.11.29
+[+] info in right-bottom corner of editor
 [+] config-param "numbers_first"
 initial
