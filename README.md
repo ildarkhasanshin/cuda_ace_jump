@@ -1,0 +1,1 @@
+Plugin for CudaText | Allows you to instantly move the cursor to any visible point in the code using the keyboard without using the mouse

@@ -1,0 +1,9 @@
+Plugin for CudaText
+Allows you to instantly move the cursor to any visible point in the code using the keyboard without using the mouse
+
+1. In Command palette enter command "Jump char" or assign hotkey.
+2. Enter the letter or number you see on the screen.
+3. Red blocks will appear for quick navigation - press the corresponding letter on the keyboard to switch.
+
+Author: ildar r. khasanshin (@ildarkhasanshin)
+License: MIT
