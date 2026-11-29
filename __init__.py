@@ -10,13 +10,15 @@ __ = get_translation(__file__)
 class Command:
     fn_config = None
     numbers_first = 0
+    color_font = 'EdTextFont'
+    color_bg = 'EdStateSaved'
 
     def __init__(self):
         self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_ace_jump.ini')
         self.labels = self.get_numbers_first()
+        self.color_font, self.color_bg = self.get_colors()
         #
         self.ATTR_TAG = 999
-        #
         self.active = False
         self.step = 0
         self.targets = {}
@@ -45,9 +47,9 @@ class Command:
 
         app_proc(PROC_EVENTS_SUB, 'cuda_ace_jump;on_key,on_focus;;')
 
-        self.set_corner_text(__('Ace Jump: enter letter or number where you want to move. (Esc - cancel)'))
+        self.set_corner_text(__('Ace Jump: enter letter or number where you want to move (Esc - cancel)'))
 
-    def stop(self):
+    def stop(self, not_found = False):
         if not self.active:
             return
 
@@ -65,7 +67,8 @@ class Command:
 
         app_proc(PROC_EVENTS_UNSUB, 'cuda_ace_jump;on_key,on_focus;;')
 
-        self.set_corner_text('')
+        if not not_found:
+            self.set_corner_text('')
 
     def on_focus(self, ed_self):
         if self.active:
@@ -107,8 +110,8 @@ class Command:
                     matches.append((x, y))
 
         if not matches:
-            msg_status(__('Ace Jump: character not found on screen - ') + target_char)
-            self.stop()
+            self.set_corner_text(__('Ace Jump: character not found on screen - ') + target_char)
+            self.stop(True)
             return
 
         if len(matches) == 1:
@@ -143,8 +146,8 @@ class Command:
                     x=x,
                     y=y,
                     len=1,
-                    color_font=0xFFFFFF,
-                    color_bg=0x0000DD,
+                    color_font=self.color_font,
+                    color_bg=self.color_bg,
                     font_bold=True
                 )
 
@@ -189,6 +192,15 @@ class Command:
 
         return labels_
 
+    def get_colors(self):
+        colors = app_proc(PROC_THEME_UI_DICT_GET, '')
+        self.color_font = ini_read(self.fn_config, 'options', 'color_font', str(colors[self.color_font]['color']))
+        self.color_bg = ini_read(self.fn_config, 'options', 'color_bg', str(colors[self.color_bg]['color']))
+
+        return int(self.color_font), int(self.color_bg)
+
     def config(self):
         ini_write(self.fn_config, 'options', 'numbers_first', str(self.numbers_first))
+        ini_write(self.fn_config, 'options', 'color_font', str(self.color_font))
+        ini_write(self.fn_config, 'options', 'color_bg', str(self.color_bg))
         file_open(self.fn_config)

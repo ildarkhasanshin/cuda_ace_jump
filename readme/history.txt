@@ -1,4 +1,5 @@
 2026.11.29
+[+] config-params "color_font", "color_bg"
 [+] info in right-bottom corner of editor
 [+] config-param "numbers_first"
 initial
