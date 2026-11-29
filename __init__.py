@@ -14,7 +14,6 @@ class Command:
     def __init__(self):
         self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_ace_jump.ini')
         self.labels = self.get_numbers_first()
-        self.init_corner()
         #
         self.ATTR_TAG = 999
         #
@@ -24,12 +23,10 @@ class Command:
         self.undo_steps = 0
         self.was_modified = False
 
-    def init_corner(self):
+    def set_corner_text(self, text):
         colors = app_proc(PROC_THEME_UI_DICT_GET, '')
         ed.set_prop(PROP_CORNER_COLOR_FONT, colors['EdTextFont']['color'])
         ed.set_prop(PROP_CORNER_COLOR_BACK, colors['EdTextBg']['color'])
-
-    def set_corner_text(self, text):
         ed.set_prop(PROP_CORNER_TEXT, text)
 
     def jump_char(self):
