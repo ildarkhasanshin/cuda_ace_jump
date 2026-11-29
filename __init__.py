@@ -14,6 +14,7 @@ class Command:
     def __init__(self):
         self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_ace_jump.ini')
         self.labels = self.get_numbers_first()
+        self.init_corner()
         #
         self.ATTR_TAG = 999
         #
@@ -22,6 +23,14 @@ class Command:
         self.targets = {}
         self.undo_steps = 0
         self.was_modified = False
+
+    def init_corner(self):
+        colors = app_proc(PROC_THEME_UI_DICT_GET, '')
+        ed.set_prop(PROP_CORNER_COLOR_FONT, colors['EdTextFont']['color'])
+        ed.set_prop(PROP_CORNER_COLOR_BACK, colors['EdTextBg']['color'])
+
+    def set_corner_text(self, text):
+        ed.set_prop(PROP_CORNER_TEXT, text)
 
     def jump_char(self):
         if self.active:
@@ -40,11 +49,7 @@ class Command:
         app_proc(PROC_EVENTS_SUB, 'cuda_ace_jump;on_key,on_focus;;')
 
         msg = __('Ace Jump: enter letter or number where you want to move. (Esc - cancel)')
-        ed.set_prop(PROP_CORNER_TEXT, msg)
-        colors = app_proc(PROC_THEME_UI_DICT_GET, '')
-        ed.set_prop(PROP_CORNER_COLOR_FONT, colors['EdTextFont']['color'])
-        ed.set_prop(PROP_CORNER_COLOR_BACK, colors['EdTextBg']['color'])
-
+        self.set_corner_text(msg)
         msg_status(msg)
 
     def stop(self):
@@ -65,7 +70,7 @@ class Command:
 
         app_proc(PROC_EVENTS_UNSUB, 'cuda_ace_jump;on_key,on_focus;;')
 
-        ed.set_prop(PROP_CORNER_TEXT, '')
+        self.set_corner_text('')
 
     def on_focus(self, ed_self):
         if self.active:
@@ -107,7 +112,9 @@ class Command:
                     matches.append((x, y))
 
         if not matches:
-            msg_status(__('Ace Jump: character not found on screen - ') + target_char)
+            msg = __('Ace Jump: character not found on screen - ') + target_char
+            self.set_corner_text(msg)
+            msg_status(msg)
             self.stop()
             return
 
@@ -149,7 +156,10 @@ class Command:
                 )
 
         self.step = 2
-        msg_status(__('Ace Jump: press the label letter to jump (Esc - cancel)'))
+
+        msg = __('Ace Jump: press the label letter to jump (Esc - cancel)')
+        self.set_corner_text(msg)
+        msg_status(msg)
 
     def _perform_jump(self, label_char):
         pos = self.targets.get(label_char)
