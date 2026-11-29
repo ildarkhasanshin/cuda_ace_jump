@@ -9,3 +9,9 @@ homepage=https://github.com/ildarkhasanshin/cuda_ace_jump
 section=commands
 caption=Ace jump\Jump char
 method=jump_char
+
+[item10]
+section=commands
+caption=Ace jump\Config
+method=config
+menu=o

@@ -2,15 +2,21 @@ from cudatext import *
 from cudatext_keys import *
 import cudatext_cmd as cmds
 import string
+import os
 
 from cudax_lib import get_translation
 __ = get_translation(__file__)
 
-LABELS = string.ascii_lowercase + string.ascii_uppercase + string.digits
-ATTR_TAG = 98767
-
 class Command:
+    fn_config = None
+    numbers_first = 0
+
     def __init__(self):
+        self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_ace_jump.ini')
+        self.labels = self.get_numbers_first()
+        #
+        self.ATTR_TAG = 999
+        #
         self.active = False
         self.step = 0
         self.targets = {}
@@ -38,7 +44,7 @@ class Command:
         if not self.active:
             return
 
-        ed.attr(MARKERS_DELETE_BY_TAG, tag=ATTR_TAG)
+        ed.attr(MARKERS_DELETE_BY_TAG, tag=self.ATTR_TAG)
 
         if self.undo_steps > 0:
             for _ in range(self.undo_steps):
@@ -106,9 +112,9 @@ class Command:
 
         lines_to_modify = {}
         for idx, (x, y) in enumerate(matches):
-            if idx >= len(LABELS):
+            if idx >= len(self.labels):
                 break
-            label = LABELS[idx]
+            label = self.labels[idx]
             self.targets[label] = (x, y)
             lines_to_modify.setdefault(y, []).append((x, label))
 
@@ -124,7 +130,7 @@ class Command:
             for x, _ in replacements:
                 ed.attr(
                     MARKERS_ADD,
-                    tag=ATTR_TAG,
+                    tag=self.ATTR_TAG,
                     x=x,
                     y=y,
                     len=1,
@@ -149,4 +155,30 @@ class Command:
             return ch if is_shift else ch.lower()
         if 48 <= key <= 57 and not is_shift:
             return chr(key)
+        if 96 <= key <= 105 and not is_shift:
+            keycodes = {
+                96: '0',
+                97: '1',
+                98: '2',
+                99: '3',
+                100: '4',
+                101: '5',
+                102: '6',
+                103: '7',
+                104: '8',
+                105: '9'
+            }
+            return keycodes[key]
         return None
+
+    def get_numbers_first(self):
+        self.numbers_first = ini_read(self.fn_config, 'options', 'numbers_first', str(self.numbers_first))
+        labels_ = string.ascii_lowercase + string.ascii_uppercase + string.digits
+        if self.numbers_first == '1':
+            labels_ = string.digits + string.ascii_lowercase + string.ascii_uppercase
+
+        return labels_
+
+    def config(self):
+        ini_write(self.fn_config, 'options', 'numbers_first', str(self.numbers_first))
+        file_open(self.fn_config)
