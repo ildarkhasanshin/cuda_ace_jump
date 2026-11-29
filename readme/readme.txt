@@ -3,7 +3,8 @@ Allows you to instantly move the cursor to any visible point in the code using t
 
 1. In Command palette enter command "Jump char" or assign hotkey.
 2. Enter the letter or number you see on the screen.
-3. Red blocks will appear for quick navigation - press the corresponding letter on the keyboard to switch.
+3.1. Red blocks will appear for quick navigation - press the corresponding letter on the keyboard to switch.
+3.2. If only one object is found, then an automatic transition occurs.
 
 Author: ildar r. khasanshin (@ildarkhasanshin)
 License: MIT
