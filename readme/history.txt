@@ -1,3 +1,12 @@
+2026.12.03
+[*] fixed: hiding of label hints used blind N-times Ctrl+Z (N = count of edited lines); with CudaText option "grouped undo" (or when other undo items got into the stack: user typing, mouse clicks, other plugins) the count was wrong, so the plugin ate user's own edits, deleted text and drained the undo stack to 0, after which Ctrl+Z stopped working; now plugin restores original lines directly and restores undo/redo stacks + "modified" flag from a snapshot, document and its undo history are never touched
+[*] fixed: session is bound to the editor tab it was started in; on switching tab/split mid-session, the restore ran on the newly focused editor (wrong tab), leaving label chars in the old tab forever
+[*] fixed: Ctrl/Alt/Meta+key combos (Ctrl+C, Ctrl+V...) are no longer taken as label chars
+[*] fixed: keys which are not letters/digits (Enter, Backspace, arrows, F-keys...) now cancel the session instead of doing nothing
+[+] session safely ends on Esc, mouse click, right-click, focus change, foreign text change, application exit - label chars cannot remain in the document
+[+] label chars equal to the searched char are skipped (no more invisible label "e" over searched "e")
+[+] Space can be used as the searched character
+
 2026.11.29
 [+] config-params "color_font", "color_bg"
 [+] info in right-bottom corner of editor
