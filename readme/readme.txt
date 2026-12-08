@@ -15,7 +15,6 @@ Options / Setting - plugins / Ace Jump / Config
 
 Notes:
 - After changing config - restart of CudaText is required
-- For a more familiar color conversion, you can use online services, for example, https://www.checkyourmath.com/convert/color/hexadecimal_decimal.php
 - Session is ended (and document is restored) by: Esc, jump, mouse click in editor, switching tab/split, any key which is not a letter/digit, application exit
 - Label hints are removed without touching the undo history: after the jump, Ctrl+Z works exactly like before the plugin ran (this works with CudaText option "grouped undo" too)
 

@@ -2,9 +2,13 @@ from cudatext import *
 from cudatext_keys import *
 import string
 import os
+import cudax_lib as appx
 
 from cudax_lib import get_translation
 __ = get_translation(__file__)
+
+CONFIG_FILE = os.path.join(app_path(APP_DIR_SETTINGS), 'plugins.ini')
+CONFIG_SECTION = 'ace_jump'
 
 MODULE = 'cuda_ace_jump'
 # events needed while the Ace Jump session is active
@@ -13,14 +17,12 @@ EV_SESSION = 'on_key,on_focus,on_click,on_click_right,on_change'
 EV_KEPT = 'on_exit'
 
 class Command:
-    fn_config = None
     numbers_first = 0
-    color_font = 'EdTextFont'
-    color_bg = 'EdStateSaved'
+    color_font = '#ffffff'
+    color_bg = '#ff0000'
     ATTR_TAG = 999
 
     def __init__(self):
-        self.fn_config = os.path.join(app_path(APP_DIR_SETTINGS), 'cuda_ace_jump.ini')
         self.labels = self.get_numbers_first()
         self.color_font, self.color_bg = self.get_colors()
         #
@@ -46,7 +48,7 @@ class Command:
     def set_corner_text(self, ed_obj, text):
         colors = app_proc(PROC_THEME_UI_DICT_GET, '')
         ed_obj.set_prop(PROP_CORNER_COLOR_FONT, colors['EdTextFont']['color'])
-        ed_obj.set_prop(PROP_CORNER_COLOR_BACK, colors['EdTextBg']['color'])
+        ed_obj.set_prop(PROP_CORNER_COLOR_BACK, colors['EdMarkedRangeBg']['color'])
         ed_obj.set_prop(PROP_CORNER_TEXT, text)
 
     def get_focused_editor(self):
@@ -295,8 +297,8 @@ class Command:
                         x=x,
                         y=y,
                         len=1,
-                        color_font=self.color_font,
-                        color_bg=self.color_bg,
+                        color_font=appx.html_color_to_int(self.color_font),
+                        color_bg=appx.html_color_to_int(self.color_bg),
                         font_bold=True
                     )
         finally:
@@ -331,7 +333,7 @@ class Command:
         return None
 
     def get_numbers_first(self):
-        self.numbers_first = ini_read(self.fn_config, 'options', 'numbers_first', str(self.numbers_first))
+        self.numbers_first = ini_read(CONFIG_FILE, CONFIG_SECTION, 'numbers_first', str(self.numbers_first))
         labels_ = string.ascii_lowercase + string.ascii_uppercase + string.digits
         if self.numbers_first == '1':
             labels_ = string.digits + string.ascii_lowercase + string.ascii_uppercase
@@ -339,14 +341,20 @@ class Command:
         return labels_
 
     def get_colors(self):
-        colors = app_proc(PROC_THEME_UI_DICT_GET, '')
-        self.color_font = ini_read(self.fn_config, 'options', 'color_font', str(colors[self.color_font]['color']))
-        self.color_bg = ini_read(self.fn_config, 'options', 'color_bg', str(colors[self.color_bg]['color']))
+        self.color_font = ini_read(CONFIG_FILE, CONFIG_SECTION, 'color_font', str(self.color_font))
+        self.color_bg = ini_read(CONFIG_FILE, CONFIG_SECTION, 'color_bg', str(self.color_bg))
 
-        return int(self.color_font), int(self.color_bg)
+        return self.color_font, self.color_bg
 
     def config(self):
-        ini_write(self.fn_config, 'options', 'numbers_first', str(self.numbers_first))
-        ini_write(self.fn_config, 'options', 'color_font', str(self.color_font))
-        ini_write(self.fn_config, 'options', 'color_bg', str(self.color_bg))
-        file_open(self.fn_config)
+        ini_write(CONFIG_FILE, CONFIG_SECTION, 'numbers_first', str(self.numbers_first))
+        ini_write(CONFIG_FILE, CONFIG_SECTION, 'color_font', str(self.color_font))
+        ini_write(CONFIG_FILE, CONFIG_SECTION, 'color_bg', str(self.color_bg))
+        file_open(CONFIG_FILE)
+
+        lines = [ed.get_text_line(i) for i in range(ed.get_line_count())]
+        try:
+            index = lines.index('[' + CONFIG_SECTION + ']')
+            ed.set_caret(0, index)
+        except:
+            pass

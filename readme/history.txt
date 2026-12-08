@@ -1,3 +1,6 @@
+2026.12.08
+[*] fix issues: 1, 2, 3, 5, 6
+
 2026.12.03
 [*] fixed: hiding of label hints used blind N-times Ctrl+Z (N = count of edited lines); with CudaText option "grouped undo" (or when other undo items got into the stack: user typing, mouse clicks, other plugins) the count was wrong, so the plugin ate user's own edits, deleted text and drained the undo stack to 0, after which Ctrl+Z stopped working; now plugin restores original lines directly and restores undo/redo stacks + "modified" flag from a snapshot, document and its undo history are never touched
 [*] fixed: session is bound to the editor tab it was started in; on switching tab/split mid-session, the restore ran on the newly focused editor (wrong tab), leaving label chars in the old tab forever
