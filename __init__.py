@@ -23,6 +23,8 @@ class Command:
     ATTR_TAG = 999
 
     def __init__(self):
+        self.saved_line_states = {}
+        #
         self.labels = self.get_numbers_first()
         self.color_font, self.color_bg = self.get_colors()
         #
@@ -97,14 +99,6 @@ class Command:
         self.set_corner_text(ed, __('Ace Jump: enter letter or number where you want to move (Esc - cancel)'))
 
     def stop(self, corner_msg=''):
-        """
-        Ends the session and restores the editor.
-        Never hides label hints by calling cCommand_Undo: count of undo items
-        is not guaranteed (CudaText option "grouped undo", undo items of mouse
-        clicks, user's typing, other plugins), blind Undo can eat user's own
-        edits and drain the undo stack. Original lines are restored directly,
-        and undo/redo stacks are restored from a snapshot taken before edits.
-        """
         if not self.active:
             return
 
@@ -123,16 +117,7 @@ class Command:
         if ed_obj is None:
             return
 
-        try:
-            ed_obj.attr(MARKERS_DELETE_BY_TAG, tag=self.ATTR_TAG)
-        except:
-            pass
-
         if self.saved_lines:
-            # after a foreign text change saved lines are stale,
-            # restoring them would eat that change, so keep text as is:
-            # label hints stay visible, but they're on top of the undo stack,
-            # user removes them with a single Ctrl+Z
             if not dirty:
                 try:
                     self.updating = True
@@ -143,14 +128,21 @@ class Command:
                 finally:
                     self.updating = False
                     try:
-                        # restore undo/redo stacks and "modified" flag from the snapshot,
-                        # so document and its undo history look like the plugin never ran
                         ed_obj.set_prop(PROP_UNDO_DATA, self.undo_data)
                         ed_obj.set_prop(PROP_REDO_DATA, self.redo_data)
                         ed_obj.set_prop(PROP_MODIFIED, self.was_modified)
+                        for y, state in self.saved_line_states.items():
+                            ed_obj.set_prop(PROP_LINE_STATE, (y, state))
                     except:
                         pass
             self.saved_lines.clear()
+            self.saved_line_states.clear()
+
+        try:
+            ed_obj.attr(MARKERS_DELETE_BY_TAG, tag=self.ATTR_TAG)
+            ed_obj.action(EDACTION_UPDATE)
+        except:
+            pass
 
         self.targets.clear()
 
@@ -285,6 +277,7 @@ class Command:
             for y, replacements in lines_to_modify.items():
                 orig_text = ed_obj.get_text_line(y)
                 self.saved_lines[y] = orig_text
+                self.saved_line_states[y] = ed_obj.get_prop(PROP_LINE_STATE, y)
                 chars = list(orig_text)
                 for x, label in replacements:
                     chars[x] = label
